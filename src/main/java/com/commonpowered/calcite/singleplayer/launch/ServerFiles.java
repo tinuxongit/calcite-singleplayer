@@ -51,6 +51,9 @@ public final class ServerFiles {
 		properties.setProperty("spawn-protection", "0");
 		properties.setProperty("allow-flight", "true");
 		properties.setProperty("network-compression-threshold", "-1");
+		properties.setProperty("rate-limit", "0");
+		properties.setProperty("chat-spam-threshold-seconds", "0");
+		properties.setProperty("command-spam-threshold-seconds", "0");
 		properties.setProperty("white-list", "false");
 		properties.setProperty("enable-rcon", "false");
 		properties.setProperty("enable-query", "false");

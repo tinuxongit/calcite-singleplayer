@@ -25,30 +25,24 @@ If Calcite can't be found or fails to start, the mod shows an error screen. It n
 
 Both opening and creating a world end in `Minecraft.doWorldLoad`, so the mod takes over there. Everything before that point stays vanilla: backups, world upgrades, datapack checks and the create world screen.
 
-1. The mod saves `level.dat` the same way `doWorldLoad` does. For a new world it also writes the world gen settings and game rules that the integrated server's constructor would store. The world is left uninitialized, so Calcite runs the normal spawn search and bonus chest on first start.
+1. The mod shows vanilla's world loading screen, then saves `level.dat` the same way `doWorldLoad` does. For a new world it also writes the world gen settings and game rules that the integrated server's constructor would store. The world is left uninitialized, so Calcite runs the normal spawn search and bonus chest on first start.
 2. It releases the world's `session.lock`.
-3. It writes `server.properties`, `eula.txt` and `ops.json` into `.minecraft/calcite/`, the folder Calcite runs in. Game mode, difficulty, hardcore, view and simulation distance, entity distance and sync writes come from the world and your video settings. If cheats are on, you are opped at level 4. Other keys you add to `server.properties` there are kept.
-4. It starts Calcite with `--nogui --universe <saves> --world <folder> --port <free port>`, bound to 127.0.0.1 only.
-5. When Calcite prints `Done (...)! For help, type "help"`, the client connects to it.
-6. When you leave the world, the mod sends `stop` to Calcite's console and shows the saving screen until Calcite exits, the same place where vanilla waits for its own server. Closing the game window does the same. If the game is shut down some other way, a shutdown hook sends `stop` and waits up to a minute.
+3. It starts Calcite in `.minecraft/calcite/` with `--nogui --universe <saves> --world <folder>` and the `CALCITE_EMBEDDED` environment variable, which turns on Calcite's integrated server mode. The variable carries your account profile, the path of the Minecraft client jar Calcite reads its game data from, and your view distance, simulation distance, entity distance and sync writes settings.
+4. Calcite reports the loading progress and the chunk map, which fill the loading screen, and then the port it listens on (127.0.0.1 only). The client logs in there as the world's owner with your real account, skin and player data.
+5. While you play, the mod tells Calcite when the game pauses and when you change those settings, and the pause menu's world options and Open to LAN work as in vanilla.
+6. When you leave the world, the mod closes Calcite's input and shows the saving screen until Calcite has saved and exited, the same place where vanilla waits for its own server. Closing the game window does the same. If the game is shut down some other way, a shutdown hook does it and waits up to a minute. If the game is killed, Calcite sees its input close and saves and stops by itself.
 
-Calcite's console output is copied into the game log with a `[Calcite]` prefix. Calcite also keeps its own logs in `.minecraft/calcite/logs`.
+Calcite's console output is copied into the game log with a `[Calcite]` prefix. Calcite also keeps its own logs in `.minecraft/calcite/logs`. In this mode Calcite reads no `server.properties` or `eula.txt` and never sends usage stats or crash reports.
 
-The mod sets `eula=true` in `.minecraft/calcite/eula.txt`, since you already accepted the Minecraft EULA to play. It never turns on Calcite's usage stats or crash reports; those lines stay off unless you change them yourself.
+ARCHITECTURE.md describes the messages the mod and Calcite exchange.
 
 ## Limitations
 
-- **Pausing.** Calcite is a separate program and has no way to know the game is paused, so ESC and other menus don't stop the world.
-- **Your account.** Calcite runs in offline mode, so you join with an offline UUID made from your name and the default skin. Your player data goes to `players/data/<offline uuid>.dat`. On a world you already played without the mod, you start fresh at spawn. Your old data is untouched and comes back if you open the world without the mod.
-- **Open to LAN** is not available.
-- **Cheats and game mode toggles** from the pause menu are not available. With cheats on, `/gamemode` and the F3+F4 switcher work because you are opped. With cheats off, you can't change difficulty in game, since the dedicated server only lets ops do that.
-- **Live settings.** View distance, simulation distance and entity distance are read when the world opens. Changing them in game takes effect the next time you open the world.
-- **Entity distance** is turned into Calcite's percent setting, which rounds slightly differently from the integrated server.
-- **World resource packs** (`resources.zip` in the world folder) are not sent by Calcite. This was not tested.
-- **First start** needs an internet connection once, because Calcite downloads the official 26.4 server jar from Mojang into `.minecraft/calcite/versions`.
-- **Killed game.** If the game process is killed outright, Calcite keeps running and holds the world. End `calcite-server` in the task manager before opening the world again. Its last autosave is what remains.
-- **Vanilla wording.** The window title says "Multiplayer (Third-party Server)", and screens shown after a lost connection say "Back to server list" even though they lead to the title screen.
-- **Loading screen.** The chunk loading map of the vanilla loading screen is not shown.
+- **Crashes.** When the integrated server crashes, vanilla crashes the game with the server's crash report. With the mod, the game shows an error screen with the path of Calcite's crash report and goes back to the world list.
+- **Autosave indicator.** The saving icon in the corner of the screen does not show while Calcite autosaves.
+- **Debug screen.** F3 entries that read the integrated server directly, such as the server tick time, show nothing.
+- **Leave button wording.** The warning screen before leaving from a server dialog says "Disconnect" instead of "Save and Quit to Title".
+- **Loading screen.** The chunk map updates 20 times a second instead of every frame.
 
 [SERVER-NEEDS.md](SERVER-NEEDS.md) lists what Calcite would need to remove these limitations.
 

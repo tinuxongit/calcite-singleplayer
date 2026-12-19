@@ -1,12 +1,14 @@
 {
-	"calcite.starting": "Starting Calcite",
 	"calcite.failed": "Calcite could not start the world",
+	"calcite.stopped": "Calcite stopped",
 	"calcite.failed.exited": "Calcite stopped with exit code %s.",
+	"calcite.failed.crashed": "Calcite crashed. The crash report is in %s",
 	"calcite.failed.missing": "Calcite server not found. Put calcite-server next to the mod jar, add it to PATH, or set executable in %s.",
 	"calcite.failed.configured": "The Calcite server set in %s does not exist: %s",
 	"calcite.failed.config": "Could not read %s: %s",
 	"calcite.failed.world": "Could not hand the world to Calcite: %s",
 	"calcite.failed.process": "Could not run %s: %s",
-	"calcite.failed.port": "Could not find a free port: %s",
-	"calcite.failed.files": "Could not write the server files in %s: %s"
+	"calcite.failed.client_jar": "Could not find the Minecraft client jar in %s",
+	"calcite.failed.folder": "Could not create %s: %s",
+	"calcite.failed.connect": "Could not connect to Calcite: %s"
 }

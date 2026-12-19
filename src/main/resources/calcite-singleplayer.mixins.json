@@ -3,9 +3,18 @@
 	"package": "com.commonpowered.calcite.singleplayer.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"ChatListenerMixin",
+		"DifficultyButtonsMixin",
 		"DisconnectMixin",
+		"HostRulesMixin",
+		"MinecraftAccessor",
 		"PauseScreenMixin",
-		"WorldLoadMixin"
+		"PlayerTabOverlayMixin",
+		"PresenceHandlerMixin",
+		"SocialInteractionsScreenMixin",
+		"WorldLoadMixin",
+		"WorldOptionsScreenMixin",
+		"WorldScreenshotMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

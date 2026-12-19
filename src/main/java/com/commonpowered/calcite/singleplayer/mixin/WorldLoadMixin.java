@@ -1,6 +1,5 @@
 package com.commonpowered.calcite.singleplayer.mixin;
 
-import com.commonpowered.calcite.singleplayer.CalciteSingleplayer;
 import com.commonpowered.calcite.singleplayer.session.SessionLauncher;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
@@ -24,7 +23,7 @@ public abstract class WorldLoadMixin {
 		final boolean newWorld,
 		final CallbackInfo callback
 	) {
-		SessionLauncher.launch((Minecraft)(Object)this, access, worldStem, gameRules, newWorld, CalciteSingleplayer.modDirectory());
+		SessionLauncher.launch((Minecraft)(Object)this, access, worldStem, gameRules, newWorld);
 		callback.cancel();
 	}
 }

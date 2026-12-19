@@ -23,8 +23,17 @@
 - `host/ClientOptions`, `host/HostReport`: the options and state messages.
 - `loading/StatusMap`: the `ChunkLoadStatusView` behind the loading screen's chunk map.
 - `world/WorldHandoff`: writes what vanilla writes before its server starts, then releases the world lock.
-- `launch/*`: no Minecraft types. Config file, executable and client jar lookup, loopback address and the process wrapper.
-- `screen/*`: loading screen, saving wait and error screens.
+- `launch/*`: no Minecraft types. Config file, the configured executable, client jar lookup, loopback address and the process wrapper.
+- `install/*`: no Minecraft types. Picks, downloads and keeps the Calcite builds.
+  - `BuildSource`: the HTTP client; reads the build list once per game session and opens downloads.
+  - `BuildManifest`, `OfferedBuild`, `Channel`: read `builds.json` into the builds for one target.
+  - `BuildChoice`: the one rule for which build runs.
+  - `Download`: streams a build to a temporary file and checks its size and SHA-256.
+  - `InstalledBuilds`: the `versions` folder: lookup, install, newest installed, removing older builds.
+  - `CalciteInstaller`: the steps from the build list to an executable path, with the offline fallback.
+  - `InstallTask`, `DownloadProgress`: run the installer on its own thread for `screen/InstallScreen`, with cancel.
+  - `Platform`: the running system's target name and executable name.
+- `screen/*`: install, loading, saving wait and error screens.
 
 ## Protocol
 
@@ -56,6 +65,18 @@ Calcite answers with lines on stdout that start with `\u001ecalcite ` followed b
 - `{"type":"state","world_game_mode":id,"personal_game_mode":id|null,"allow_commands","guest_command_access","force_game_mode","published","port"}`: sent whenever one changes.
 - `{"type":"crash","path":string|null}`: a crash report was written.
 
+## Builds
+
+The build list is `https://calcite.commonpowered.com/builds.json`, written by the Website repo's `tools/downloads.py` (its ARCHITECTURE.md has the format), or the config's `manifest`. Builds are listed newest first, and `files` is keyed by target: `windows-x86_64`, `linux-x86_64` or `linux-aarch64`.
+
+- `BuildChoice` takes the first build for the running Minecraft version (`SharedConstants.getCurrentVersion().name()`) in the Release channel, else the first in Beta. The list's order decides, since two builds can share a date.
+- Each build lives in `.minecraft/calcite/versions/<minecraft>-<release>/` as `calcite-server` or `calcite-server.exe`, next to `build.json`, the build's entry from the list. The Minecraft version is in the folder name because release names repeat across Minecraft versions (26.3 and 26.4 both have a `beta-1`).
+- A build counts as installed when its `build.json` has the listed target and SHA-256 and the program has the listed size. The full hash is checked only when downloading.
+- A download goes to `versions/.download-*.part`, and only after its size and SHA-256 match is it moved into a `versions/.install-*` folder with `build.json`, marked executable where the file system has POSIX permissions, and renamed to its final folder in one move. So a cancelled, failed or killed download never leaves a folder that counts as installed.
+- After an install, older builds for the same Minecraft version and target and leftover `.download-` and `.install-` entries are removed. Builds for other Minecraft versions stay, since another game version may share the folder.
+- When the list can't be read or has no build for this version, the newest installed build for this version and target runs (by date, then install time). With none, the error screen shows. A download that fails or doesn't match shows the error screen too, even when an older build is installed.
+- `BuildSource` keeps the list's request as a future, so it is fetched at most once per game session, failures included.
+
 ## Invariants
 
 - The world lock must be released before Calcite starts, or Calcite can't open the world.
@@ -67,6 +88,9 @@ Calcite answers with lines on stdout that start with `\u001ecalcite ` followed b
 ## Decisions
 
 - Calcite runs from one shared folder, `.minecraft/calcite/`, so its logs and crash reports stay apart from the client's.
+- The mod downloads Calcite into `.minecraft/calcite/versions/` instead of having the player put it in `mods` or on `PATH`, so players install one jar and get new builds without doing anything. A configured `executable` still wins over everything.
+- The world is handed off (level.dat written, lock released) before the build is resolved, so the download screen holds no open world, and cancelling it leaves a normal world in the list.
+- Downloads use the JDK's `HttpClient` and `MessageDigest`, so the mod still needs no dependencies.
 - The owner logs in over loopback TCP, because Calcite is a separate process. The login passes vanilla's `doWorldLoad` arguments (no server data, the load tracker, the load time), so the loading screen and the screens after a lost connection match singleplayer.
 - `isLocalServer` stays false and `getSingleplayerServer()` stays null outside the hooked callers, because much client code reads the real server's internals once either is set.
 - The config file uses a plain `key=value` format with no escapes, so Windows paths can be pasted as they are.
@@ -75,7 +99,7 @@ Calcite answers with lines on stdout that start with `\u001ecalcite ` followed b
 ## How to run
 
 - `./gradlew build` builds `build/libs/calcite-singleplayer-<version>.jar`.
-- `./gradlew runClient --args="--quickPlaySingleplayer <world>"` opens a world in a development client. Set `executable` in `run/config/calcite-singleplayer.properties` first.
+- `./gradlew runClient --args="--quickPlaySingleplayer <world>"` opens a world in a development client. It downloads Calcite into `run/calcite/versions/`, or set `executable` in `run/config/calcite-singleplayer.properties` to run your own build.
 
 ## Tech debt
 

@@ -47,8 +47,6 @@ ARCHITECTURE.md describes the messages the mod and Calcite exchange.
 - **Leave button wording.** The warning screen before leaving from a server dialog says "Disconnect" instead of "Save and Quit to Title".
 - **Loading screen.** The chunk map updates 20 times a second instead of every frame.
 
-[SERVER-NEEDS.md](SERVER-NEEDS.md) lists what Calcite would need to remove these limitations.
-
 ## Build
 
 Needs JDK 25.

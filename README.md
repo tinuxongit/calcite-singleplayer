@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://calcite.commonpowered.com/downloads?kind=mods"><img src="https://img.shields.io/badge/Download-0.2.0-4caf50?style=for-the-badge" alt="Download"></a>
-  <img src="https://img.shields.io/badge/Minecraft-26.4-62b47a?style=for-the-badge" alt="Minecraft 26.4">
+  <img src="https://img.shields.io/badge/Minecraft-26.4.1-62b47a?style=for-the-badge" alt="Minecraft 26.4.1">
   <img src="https://img.shields.io/badge/Fabric-0.20.1+-dbd0b4?style=for-the-badge" alt="Fabric Loader 0.20.1 or newer">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT license"></a>
 </p>
@@ -26,7 +26,7 @@ When you open or create a world, the mod starts Calcite on your computer, connec
 
 ## Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or newer for Minecraft 26.4. Fabric API is not needed.
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or newer for Minecraft 26.4.1. Fabric API is not needed.
 2. [Download the mod](https://calcite.commonpowered.com/downloads?kind=mods) and put the jar in your `mods` folder.
 3. Open a singleplayer world. The first time, the mod fetches Calcite and shows a progress bar.
 

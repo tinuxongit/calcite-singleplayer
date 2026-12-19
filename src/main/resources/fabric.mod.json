@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "calcite-singleplayer",
+	"version": "${version}",
+	"name": "Calcite Singleplayer",
+	"description": "Runs singleplayer worlds on the Calcite server.",
+	"authors": [
+		"Tinux"
+	],
+	"contact": {
+		"homepage": "https://calcite.commonpowered.com"
+	},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.commonpowered.calcite.singleplayer.CalciteSingleplayer"
+		]
+	},
+	"mixins": [
+		"calcite-singleplayer.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "26.4",
+		"java": ">=25"
+	}
+}

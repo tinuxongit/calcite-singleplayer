@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "com.commonpowered.calcite.singleplayer.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"DisconnectMixin",
+		"PauseScreenMixin",
+		"WorldLoadMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
